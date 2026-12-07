@@ -202,7 +202,7 @@ Update `application.properties`:
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/task_management
 spring.datasource.username=root
-spring.datasource.password=1234
+spring.datasource.password=YOUR_OWN_PASSWORD
 
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
