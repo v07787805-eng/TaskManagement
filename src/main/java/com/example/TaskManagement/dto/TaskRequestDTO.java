@@ -2,11 +2,8 @@ package com.example.TaskManagement.dto;
 
 import com.example.TaskManagement.model.TaskStatus;
 import com.example.TaskManagement.model.TaskPriority;
+import jakarta.validation.constraints.*;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.Future;
 import java.time.LocalDate;
 
 public class TaskRequestDTO {
@@ -24,7 +21,7 @@ public class TaskRequestDTO {
     @NotNull(message = "Priority is required")
     private TaskPriority priority;
 
-    @Future(message = "Due date must be a future date")
+    @FutureOrPresent(message = "Due date cannot be in the past")
     private LocalDate dueDate;
 
     @NotNull(message = "User ID is required")

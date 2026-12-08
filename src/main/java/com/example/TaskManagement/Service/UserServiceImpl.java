@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-@Transactional
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
@@ -24,6 +23,7 @@ public class UserServiceImpl implements UserService {
 
     // CREATE USER
     @Override
+    @Transactional
     public UserDTO createUser(UserDTO dto) {
 
         if (userRepository.existsByEmail(dto.getEmail())) {
@@ -70,6 +70,7 @@ public class UserServiceImpl implements UserService {
 
     // UPDATE USER
     @Override
+    @Transactional
     public UserDTO updateUser(Long id, UserDTO dto) {
 
         User user = userRepository.findById(id)
@@ -98,6 +99,7 @@ public class UserServiceImpl implements UserService {
 
     // DELETE USER
     @Override
+    @Transactional
     public void deleteUser(Long id) {
 
         User user = userRepository.findById(id)
@@ -111,10 +113,10 @@ public class UserServiceImpl implements UserService {
     }
 
     // ENTITY TO DTO CONVERSION
+    // ENTITY TO DTO CONVERSION
     private UserDTO convertToDTO(User user) {
 
         return new UserDTO(
-                user.getId(),
                 user.getName(),
                 user.getEmail()
         );

@@ -1,5 +1,5 @@
-package com.example.TaskManagement.Controller;
 
+package com.example.TaskManagement.Controller;
 
 import com.example.TaskManagement.dto.UserDTO;
 import com.example.TaskManagement.Service.UserService;
@@ -8,7 +8,6 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,31 +22,38 @@ public class UserController {
         this.userService = userService;
     }
 
+    // CREATE USER
     @PostMapping
     public ResponseEntity<UserDTO> createUser(
             @Valid @RequestBody UserDTO dto) {
 
+        UserDTO response = userService.createUser(dto);
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(userService.createUser(dto));
+                .body(response);
     }
 
+    // GET ALL USERS
     @GetMapping
     public ResponseEntity<List<UserDTO>> getAllUsers() {
 
-        return ResponseEntity.ok(
-                userService.getAllUsers()
-        );
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(userService.getAllUsers());
     }
-//     ok
+
+    // GET USER BY ID
     @GetMapping("/{id}")
     public ResponseEntity<UserDTO> getUserById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                userService.getUserById(id)
-        );
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(userService.getUserById(id));
     }
+
+    // UPDATE USER
     @PutMapping("/{id}")
     public ResponseEntity<UserDTO> updateUser(
             @PathVariable Long id,
@@ -55,8 +61,12 @@ public class UserController {
 
         UserDTO response = userService.updateUser(id, dto);
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
     }
+
+    // DELETE USER
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteUser(
             @PathVariable Long id) {
@@ -68,4 +78,3 @@ public class UserController {
                 .body("User deleted successfully");
     }
 }
-

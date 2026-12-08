@@ -1,5 +1,5 @@
-package com.example.TaskManagement.dto;
 
+package com.example.TaskManagement.dto;
 
 import com.example.TaskManagement.model.TaskStatus;
 import com.example.TaskManagement.model.TaskPriority;
@@ -14,7 +14,9 @@ public class TaskResponseDTO {
     private TaskStatus status;
     private TaskPriority priority;
     private LocalDate dueDate;
-    private UserDTO assignedUser;
+
+    private Long assignedUserId;
+    private String assignedUserName;
 
     public TaskResponseDTO() {
     }
@@ -67,12 +69,19 @@ public class TaskResponseDTO {
         this.dueDate = dueDate;
     }
 
-    public UserDTO getAssignedUser() {
-        return assignedUser;
+    public Long getAssignedUserId() {
+        return assignedUserId;
     }
 
-    public void setAssignedUser(UserDTO assignedUser) {
-        this.assignedUser = assignedUser;
+    public void setAssignedUserId(Long assignedUserId) {
+        this.assignedUserId = assignedUserId;
+    }
+
+    public String getAssignedUserName() {
+        return assignedUserName;
+    }
+
+    public void setAssignedUserName(String assignedUserName) {
+        this.assignedUserName = assignedUserName;
     }
 }
-

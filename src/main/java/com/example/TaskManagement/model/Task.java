@@ -1,6 +1,7 @@
 package com.example.TaskManagement.model;
 import jakarta.validation.constraints.Future;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.FutureOrPresent;
 
 import java.time.LocalDate;
 
@@ -26,7 +27,7 @@ public class Task {
     @Column(nullable = false)
     private TaskPriority priority;
 
-    @Future(message = "Due date must be a future date")
+    @FutureOrPresent(message = "Due date cannot be in the past")
     private LocalDate dueDate;
 
     @ManyToOne(fetch = FetchType.LAZY)
