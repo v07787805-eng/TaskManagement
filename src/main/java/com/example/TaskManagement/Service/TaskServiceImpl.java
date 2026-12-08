@@ -1,10 +1,12 @@
+
 package com.example.TaskManagement.Service;
+
 import com.example.TaskManagement.Exception.DuplicateResourceException;
+import com.example.TaskManagement.Exception.ResourceNotFoundException;
+
 import com.example.TaskManagement.dto.TaskRequestDTO;
 import com.example.TaskManagement.dto.TaskResponseDTO;
 import com.example.TaskManagement.dto.UserDTO;
-
-import com.example.TaskManagement.Exception.ResourceNotFoundException;
 
 import com.example.TaskManagement.model.Task;
 import com.example.TaskManagement.model.User;
@@ -20,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-@Transactional
 public class TaskServiceImpl implements TaskService {
 
     private final TaskRepository taskRepository;
@@ -35,7 +36,9 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    @Transactional
     public TaskResponseDTO createTask(TaskRequestDTO dto) {
+
         if (taskRepository.existsByTitleAndAssignedUser_Id(
                 dto.getTitle(),
                 dto.getUserId())) {
@@ -44,6 +47,7 @@ public class TaskServiceImpl implements TaskService {
                     "Task already exists for this user"
             );
         }
+
         User user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
@@ -68,7 +72,6 @@ public class TaskServiceImpl implements TaskService {
                 .stream()
                 .map(this::convertToDTO)
                 .toList();
-//        .map(task -> convertToDTO(task))
     }
 
     @Override
@@ -85,13 +88,12 @@ public class TaskServiceImpl implements TaskService {
         return convertToDTO(task);
     }
 
-
     @Override
+    @Transactional
     public TaskResponseDTO updateTask(
             Long id,
             TaskRequestDTO dto) {
 
-        // 1. Find existing task
         Task task = taskRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
@@ -99,7 +101,6 @@ public class TaskServiceImpl implements TaskService {
                         )
                 );
 
-        // 2. Find assigned user
         User user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
@@ -108,7 +109,6 @@ public class TaskServiceImpl implements TaskService {
                         )
                 );
 
-        // 3. Check duplicate task title for the same user
         if (taskRepository.existsByTitleAndAssignedUser_IdAndIdNot(
                 dto.getTitle(),
                 dto.getUserId(),
@@ -119,7 +119,6 @@ public class TaskServiceImpl implements TaskService {
             );
         }
 
-        // 4. Update task fields
         task.setTitle(dto.getTitle());
         task.setDescription(dto.getDescription());
         task.setStatus(dto.getStatus());
@@ -127,15 +126,13 @@ public class TaskServiceImpl implements TaskService {
         task.setDueDate(dto.getDueDate());
         task.setAssignedUser(user);
 
-        // 5. Save updated task
         Task updatedTask = taskRepository.save(task);
 
-        // 6. Convert entity to DTO
         return convertToDTO(updatedTask);
     }
 
-
     @Override
+    @Transactional
     public void deleteTask(Long id) {
 
         Task task = taskRepository.findById(id)
@@ -200,6 +197,7 @@ public class TaskServiceImpl implements TaskService {
         return task;
     }
 
+
     private TaskResponseDTO convertToDTO(Task task) {
 
         TaskResponseDTO dto = new TaskResponseDTO();
@@ -214,16 +212,11 @@ public class TaskServiceImpl implements TaskService {
         User user = task.getAssignedUser();
 
         if (user != null) {
-
-            UserDTO userDTO = new UserDTO(
-                    user.getId(),
-                    user.getName(),
-                    user.getEmail()
-            );
-
-            dto.setAssignedUser(userDTO);
+            dto.setAssignedUserId(user.getId());
+            dto.setAssignedUserName(user.getName());
         }
 
         return dto;
     }
+
 }

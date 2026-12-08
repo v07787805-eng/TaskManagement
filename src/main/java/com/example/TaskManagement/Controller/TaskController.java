@@ -1,3 +1,4 @@
+
 package com.example.TaskManagement.Controller;
 
 import com.example.TaskManagement.dto.TaskSearchResponseDTO;
@@ -41,9 +42,9 @@ public class TaskController {
     @GetMapping
     public ResponseEntity<List<TaskResponseDTO>> getAllTasks() {
 
-        return ResponseEntity.ok(
-                taskService.getAllTasks()
-        );
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(taskService.getAllTasks());
     }
 
     // GET TASK BY ID
@@ -51,9 +52,9 @@ public class TaskController {
     public ResponseEntity<TaskResponseDTO> getTaskById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                taskService.getTaskById(id)
-        );
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(taskService.getTaskById(id));
     }
 
     // UPDATE TASK
@@ -65,7 +66,9 @@ public class TaskController {
         TaskResponseDTO response =
                 taskService.updateTask(id, dto);
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
     }
 
     // DELETE TASK
@@ -75,7 +78,9 @@ public class TaskController {
 
         taskService.deleteTask(id);
 
-        return ResponseEntity.noContent().build();
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .build();
     }
 
     // SEARCH TASK BY STATUS
@@ -86,26 +91,28 @@ public class TaskController {
         List<TaskResponseDTO> tasks =
                 taskService.getTasksByStatus(status);
 
+        TaskSearchResponseDTO response;
+
         if (tasks.isEmpty()) {
 
-            TaskSearchResponseDTO response =
-                    new TaskSearchResponseDTO(
-                            "No tasks found with status " + status,
-                            HttpStatus.OK.value(),
-                            tasks
-                    );
+            response = new TaskSearchResponseDTO(
+                    "No tasks found with status " + status,
+                    HttpStatus.OK.value(),
+                    tasks
+            );
 
-            return ResponseEntity.ok(response);
+        } else {
+
+            response = new TaskSearchResponseDTO(
+                    "Tasks retrieved successfully",
+                    HttpStatus.OK.value(),
+                    tasks
+            );
         }
 
-        TaskSearchResponseDTO response =
-                new TaskSearchResponseDTO(
-                        "Tasks retrieved successfully",
-                        HttpStatus.OK.value(),
-                        tasks
-                );
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(response);
     }
 
     // SEARCH TASK BY PRIORITY
@@ -113,9 +120,9 @@ public class TaskController {
     public ResponseEntity<List<TaskResponseDTO>> getTasksByPriority(
             @PathVariable TaskPriority priority) {
 
-        return ResponseEntity.ok(
-                taskService.getTasksByPriority(priority)
-        );
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(taskService.getTasksByPriority(priority));
     }
 
     // SEARCH TASK BY USER
@@ -123,8 +130,8 @@ public class TaskController {
     public ResponseEntity<List<TaskResponseDTO>> getTasksByUser(
             @PathVariable Long userId) {
 
-        return ResponseEntity.ok(
-                taskService.getTasksByUser(userId)
-        );
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(taskService.getTasksByUser(userId));
     }
 }

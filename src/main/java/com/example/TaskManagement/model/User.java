@@ -1,13 +1,12 @@
+
 package com.example.TaskManagement.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.OneToMany;
+
 import java.util.ArrayList;
 import java.util.List;
-
 
 @Entity
 @Table(name = "users")
@@ -26,11 +25,7 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @OneToMany(
-            mappedBy = "assignedUser",
-            cascade = CascadeType.REMOVE,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "assignedUser")
     private List<Task> tasks = new ArrayList<>();
 
     public User() {

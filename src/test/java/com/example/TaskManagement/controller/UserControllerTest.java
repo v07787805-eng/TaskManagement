@@ -1,3 +1,4 @@
+
 package com.example.TaskManagement.controller;
 
 import com.example.TaskManagement.Controller.UserController;
@@ -14,8 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -32,9 +31,9 @@ class UserControllerTest {
 
     // Helper method to create UserDTO
     private UserDTO createUserDTO() {
+
         UserDTO dto = new UserDTO();
 
-        dto.setId(1L);
         dto.setName("Hu");
         dto.setEmail("hu@example.com");
 
@@ -54,13 +53,25 @@ class UserControllerTest {
         ResponseEntity<UserDTO> response =
                 userController.createUser(requestDTO);
 
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(1L, response.getBody().getId());
-        assertEquals("Hu", response.getBody().getName());
-        assertEquals("hu@example.com", response.getBody().getEmail());
+        assertEquals(
+                HttpStatus.CREATED,
+                response.getStatusCode()
+        );
 
-        verify(userService, times(1)).createUser(requestDTO);
+        assertNotNull(response.getBody());
+
+        assertEquals(
+                "Hu",
+                response.getBody().getName()
+        );
+
+        assertEquals(
+                "hu@example.com",
+                response.getBody().getEmail()
+        );
+
+        verify(userService, times(1))
+                .createUser(requestDTO);
     }
 
     // Test getAllUsers()
@@ -70,11 +81,10 @@ class UserControllerTest {
         UserDTO user1 = createUserDTO();
 
         UserDTO user2 = new UserDTO();
-        user2.setId(2L);
         user2.setName("John");
         user2.setEmail("john@example.com");
 
-        List<UserDTO> users = Arrays.asList(user1, user2);
+        List<UserDTO> users = List.of(user1, user2);
 
         when(userService.getAllUsers())
                 .thenReturn(users);
@@ -82,11 +92,30 @@ class UserControllerTest {
         ResponseEntity<List<UserDTO>> response =
                 userController.getAllUsers();
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(2, response.getBody().size());
+        assertEquals(
+                HttpStatus.OK,
+                response.getStatusCode()
+        );
 
-        verify(userService, times(1)).getAllUsers();
+        assertNotNull(response.getBody());
+
+        assertEquals(
+                2,
+                response.getBody().size()
+        );
+
+        assertEquals(
+                "Hu",
+                response.getBody().get(0).getName()
+        );
+
+        assertEquals(
+                "John",
+                response.getBody().get(1).getName()
+        );
+
+        verify(userService, times(1))
+                .getAllUsers();
     }
 
     // Test getUserById()
@@ -101,12 +130,25 @@ class UserControllerTest {
         ResponseEntity<UserDTO> response =
                 userController.getUserById(1L);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(1L, response.getBody().getId());
-        assertEquals("Hu", response.getBody().getName());
+        assertEquals(
+                HttpStatus.OK,
+                response.getStatusCode()
+        );
 
-        verify(userService, times(1)).getUserById(1L);
+        assertNotNull(response.getBody());
+
+        assertEquals(
+                "Hu",
+                response.getBody().getName()
+        );
+
+        assertEquals(
+                "hu@example.com",
+                response.getBody().getEmail()
+        );
+
+        verify(userService, times(1))
+                .getUserById(1L);
     }
 
     // Test updateUser()
@@ -116,7 +158,6 @@ class UserControllerTest {
         UserDTO requestDTO = createUserDTO();
 
         UserDTO responseDTO = new UserDTO();
-        responseDTO.setId(1L);
         responseDTO.setName("Updated Hu");
         responseDTO.setEmail("updated@example.com");
 
@@ -126,10 +167,22 @@ class UserControllerTest {
         ResponseEntity<UserDTO> response =
                 userController.updateUser(1L, requestDTO);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(
+                HttpStatus.OK,
+                response.getStatusCode()
+        );
+
         assertNotNull(response.getBody());
-        assertEquals("Updated Hu", response.getBody().getName());
-        assertEquals("updated@example.com", response.getBody().getEmail());
+
+        assertEquals(
+                "Updated Hu",
+                response.getBody().getName()
+        );
+
+        assertEquals(
+                "updated@example.com",
+                response.getBody().getEmail()
+        );
 
         verify(userService, times(1))
                 .updateUser(1L, requestDTO);
@@ -139,15 +192,24 @@ class UserControllerTest {
     @Test
     void deleteUser_success() {
 
-        doNothing().when(userService).deleteUser(1L);
+        doNothing()
+                .when(userService)
+                .deleteUser(1L);
 
         ResponseEntity<String> response =
                 userController.deleteUser(1L);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(
+                HttpStatus.OK,
+                response.getStatusCode()
+        );
 
-        assertEquals("User deleted successfully", response.getBody());
+        assertEquals(
+                "User deleted successfully",
+                response.getBody()
+        );
 
-        verify(userService, times(1)).deleteUser(1L);
+        verify(userService, times(1))
+                .deleteUser(1L);
     }
 }
