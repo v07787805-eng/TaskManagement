@@ -6,9 +6,8 @@ pipeline {
         skipDefaultCheckout(true)
         timestamps()
     }
-
-    triggers {
-    pollSCM('H/2 * * * *')
+triggers {
+    githubPush()
 }
 
     stages {
