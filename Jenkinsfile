@@ -17,21 +17,24 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Compiling Task Management API...'
                 bat 'mvnw.cmd -B clean compile'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running JUnit tests...'
                 bat 'mvnw.cmd -B test'
+            }
+        }
+
+        stage('JaCoCo Coverage') {
+            steps {
+                bat 'mvnw.cmd -B jacoco:report'
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Creating Spring Boot JAR...'
                 bat 'mvnw.cmd -B -DskipTests package'
             }
         }
@@ -45,7 +48,10 @@ pipeline {
             archiveArtifacts artifacts: 'target/*.jar',
                              allowEmptyArchive: true
 
-            echo 'CI Pipeline execution completed.'
+            archiveArtifacts artifacts: 'target/site/jacoco/**',
+                             allowEmptyArchive: true
+
+            echo 'CI Pipeline completed.'
         }
 
         success {
