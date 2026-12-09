@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+// Testing automatic Jenkins CI trigger
 class ErrorResponseTest {
 
     @Test
