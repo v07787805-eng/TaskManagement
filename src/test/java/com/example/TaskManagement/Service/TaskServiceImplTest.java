@@ -23,7 +23,13 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import com.example.TaskManagement.Exception.DuplicateResourceException;
 
+import com.example.TaskManagement.Exception.DuplicateResourceException;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import java.util.Optional;
 @ExtendWith(MockitoExtension.class)
 class TaskServiceImplTest {
 
@@ -392,4 +398,82 @@ class TaskServiceImplTest {
         verify(taskRepository, never())
                 .findByAssignedUser_Id(99L);
     }
+
+
+    @Test
+    void createTask_duplicateTitleForSameUser() {
+
+        TaskRequestDTO dto = request();
+
+        when(taskRepository.existsByTitleAndAssignedUser_Id(
+                dto.getTitle(),
+                dto.getUserId()))
+                .thenReturn(true);
+
+        DuplicateResourceException exception = assertThrows(
+                DuplicateResourceException.class,
+                () -> taskService.createTask(dto)
+        );
+
+        assertEquals(
+                "Task already exists for this user",
+                exception.getMessage()
+        );
+
+        verify(userRepository, never()).findById(anyLong());
+        verify(taskRepository, never()).save(any(Task.class));
+    }
+
+    @Test
+    void updateTask_duplicateTitleForSameUser() {
+
+        Task existingTask = task();
+        User assignedUser = user();
+        TaskRequestDTO dto = request();
+
+        when(taskRepository.findById(10L))
+                .thenReturn(Optional.of(existingTask));
+
+        when(userRepository.findById(1L))
+                .thenReturn(Optional.of(assignedUser));
+
+        when(taskRepository.existsByTitleAndAssignedUser_IdAndIdNot(
+                dto.getTitle(),
+                dto.getUserId(),
+                10L))
+                .thenReturn(true);
+
+        DuplicateResourceException exception = assertThrows(
+                DuplicateResourceException.class,
+                () -> taskService.updateTask(10L, dto)
+        );
+
+        assertEquals(
+                "Task already exists for this user",
+                exception.getMessage()
+        );
+
+        verify(taskRepository, never()).save(any(Task.class));
+    }
+
+
+    @Test
+    void getTaskById_taskWithoutAssignedUser() {
+
+        Task task = task();
+        task.setAssignedUser(null);
+
+        when(taskRepository.findById(10L))
+                .thenReturn(Optional.of(task));
+
+        TaskResponseDTO response =
+                taskService.getTaskById(10L);
+
+        assertNotNull(response);
+        assertEquals(10L, response.getId());
+        assertNull(response.getAssignedUserId());
+        assertNull(response.getAssignedUserName());
+    }
+
+
 }
