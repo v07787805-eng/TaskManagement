@@ -6,6 +6,9 @@ pipeline {
         skipDefaultCheckout(true)
         timestamps()
     }
+triggers {
+    githubPush()
+}
 
     stages {
 
@@ -29,9 +32,27 @@ pipeline {
             }
         }
 
+        stage('JaCoCo Coverage') {
+            steps {
+                echo 'Generating JaCoCo coverage report...'
+                bat 'mvnw.cmd -B jacoco:report'
+            }
+        }
+
+        stage('Publish Coverage') {
+            steps {
+                recordCoverage(
+                    tools: [[
+                        parser: 'JACOCO',
+                        pattern: 'target/site/jacoco/jacoco.xml'
+                    ]]
+                )
+            }
+        }
+
         stage('Package') {
             steps {
-                echo 'Creating Spring Boot JAR...'
+                echo 'Packaging Task Management API...'
                 bat 'mvnw.cmd -B -DskipTests package'
             }
         }
@@ -43,6 +64,9 @@ pipeline {
                   allowEmptyResults: true
 
             archiveArtifacts artifacts: 'target/*.jar',
+                             allowEmptyArchive: true
+
+            archiveArtifacts artifacts: 'target/site/jacoco/**',
                              allowEmptyArchive: true
 
             echo 'CI Pipeline execution completed.'
