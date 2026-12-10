@@ -6,9 +6,10 @@ pipeline {
         skipDefaultCheckout(true)
         timestamps()
     }
-triggers {
-    githubPush()
-}
+
+    triggers {
+        githubPush()
+    }
 
     stages {
 
@@ -54,6 +55,16 @@ triggers {
             steps {
                 echo 'Packaging Task Management API...'
                 bat 'mvnw.cmd -B -DskipTests package'
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                echo 'Analyzing code with SonarQube...'
+
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvnw.cmd -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=TaskManagement -Dsonar.projectName=TaskManagement'
+                }
             }
         }
     }
