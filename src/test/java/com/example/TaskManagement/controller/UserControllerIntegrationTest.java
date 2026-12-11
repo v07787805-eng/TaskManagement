@@ -1,4 +1,3 @@
-
 package com.example.TaskManagement.controller;
 
 import com.example.TaskManagement.Repository.UserRepository;
@@ -9,13 +8,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import com.example.TaskManagement.model.User;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class UserControllerIntegrationTest {
@@ -40,12 +37,11 @@ class UserControllerIntegrationTest {
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
-
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Hu"))
                 .andExpect(jsonPath("$.email").value("hu@example.com"));
 
-        // Verify that user is saved in H2 database
+        // Verify that user is saved in database
         assertTrue(userRepository.existsByEmail("hu@example.com"));
     }
 
@@ -63,7 +59,6 @@ class UserControllerIntegrationTest {
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
-
                 .andExpect(status().isBadRequest());
     }
 
@@ -81,7 +76,6 @@ class UserControllerIntegrationTest {
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
-
                 .andExpect(status().isBadRequest());
     }
 
@@ -96,18 +90,16 @@ class UserControllerIntegrationTest {
                 }
                 """;
 
-        // First request: create the user
+        // First request: create user
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
-
                 .andExpect(status().isCreated());
 
         // Second request: same email
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
-
                 .andExpect(status().isConflict());
     }
 
@@ -116,21 +108,20 @@ class UserControllerIntegrationTest {
     void getAllUsersTest() throws Exception {
 
         mockMvc.perform(get("/api/users"))
-
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray());
     }
 
-
+    // TEST 6: Get user by ID
     @Test
     void getUserByIdTest() throws Exception {
 
         String requestBody = """
-            {
-                "name": "Hu",
-                "email": "getbyid@example.com"
-            }
-            """;
+                {
+                    "name": "Hu",
+                    "email": "getbyid@example.com"
+                }
+                """;
 
         // Create user first
         mockMvc.perform(post("/api/users")
@@ -138,18 +129,19 @@ class UserControllerIntegrationTest {
                         .content(requestBody))
                 .andExpect(status().isCreated());
 
-        // Get user by ID
+        // Get user ID
         Long userId = userRepository.findByEmail("getbyid@example.com")
                 .orElseThrow()
                 .getId();
 
+        // Get user by ID
         mockMvc.perform(get("/api/users/" + userId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Hu"))
                 .andExpect(jsonPath("$.email").value("getbyid@example.com"));
     }
 
-
+    // TEST 7: Get user by ID - Not found
     @Test
     void getUserByIdNotFoundTest() throws Exception {
 
@@ -161,37 +153,35 @@ class UserControllerIntegrationTest {
     @Test
     void updateUserTest() throws Exception {
 
-        // Step 1: Create a user
+        // Step 1: Create user
         String createRequest = """
-            {
-                "name": "Hu",
-                "email": "update@example.com"
-            }
-            """;
+                {
+                    "name": "Hu",
+                    "email": "update@example.com"
+                }
+                """;
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(createRequest))
                 .andExpect(status().isCreated());
 
-        // Step 2: Get the user's ID
+        // Step 2: Get user ID
         Long userId = userRepository.findByEmail("update@example.com")
                 .orElseThrow()
                 .getId();
 
-        // Step 3: Update the user
+        // Step 3: Update user
         String updateRequest = """
-            {
-                "name": "Hu Updated",
-                "email": "updated@example.com"
-            }
-            """;
+                {
+                    "name": "Hu Updated",
+                    "email": "updated@example.com"
+                }
+                """;
 
-        mockMvc.perform(
-                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .put("/api/users/" + userId)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(updateRequest))
+        mockMvc.perform(put("/api/users/" + userId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateRequest))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Hu Updated"))
                 .andExpect(jsonPath("$.email").value("updated@example.com"));
@@ -201,42 +191,37 @@ class UserControllerIntegrationTest {
     @Test
     void deleteUserTest() throws Exception {
 
-        // Step 1: Create a user
+        // Step 1: Create user
         String requestBody = """
-            {
-                "name": "Hu",
-                "email": "delete@example.com"
-            }
-            """;
+                {
+                    "name": "Hu",
+                    "email": "delete@example.com"
+                }
+                """;
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated());
 
-        // Step 2: Get the user's ID
+        // Step 2: Get user ID
         Long userId = userRepository.findByEmail("delete@example.com")
                 .orElseThrow()
                 .getId();
 
-        // Step 3: Delete the user
-        mockMvc.perform(
-                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .delete("/api/users/" + userId))
+        // Step 3: Delete user
+        mockMvc.perform(delete("/api/users/" + userId))
                 .andExpect(status().isOk());
 
         // Step 4: Verify user is deleted from database
         assertTrue(userRepository.findById(userId).isEmpty());
     }
 
-    // TEST 10: Delete user not found
+    // TEST 10: Delete user - Not found
     @Test
     void deleteUserNotFoundTest() throws Exception {
 
-        mockMvc.perform(
-                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                                .delete("/api/users/99999"))
+        mockMvc.perform(delete("/api/users/99999"))
                 .andExpect(status().isNotFound());
     }
-
 }
