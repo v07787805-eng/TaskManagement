@@ -6,8 +6,8 @@ import com.example.TaskManagement.Repository.UserRepository;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -53,19 +53,46 @@ class TaskControllerIntegrationTest {
     }
 
 
-    // Helper method: Create a task
-    private Long createTestTask(String title, Long userId) throws Exception {
+    // Helper method: Create a task request JSON
+    private String createTaskRequest(
+            String title,
+            String description,
+            String taskStatus,
+            String priority,
+            LocalDate dueDate,
+            Long userId) {
 
-        String requestBody = """
+        return """
                 {
                     "title": "%s",
-                    "description": "Integration test task",
-                    "status": "PENDING",
-                    "priority": "HIGH",
+                    "description": "%s",
+                    "status": "%s",
+                    "priority": "%s",
                     "dueDate": "%s",
                     "userId": %d
                 }
-                """.formatted(title, LocalDate.now().plusDays(5), userId);
+                """.formatted(
+                title,
+                description,
+                taskStatus,
+                priority,
+                dueDate,
+                userId
+        );
+    }
+
+
+    // Helper method: Create a task
+    private Long createTestTask(String title, Long userId) throws Exception {
+
+        String requestBody = createTaskRequest(
+                title,
+                "Integration test task",
+                "PENDING",
+                "HIGH",
+                LocalDate.now().plusDays(5),
+                userId
+        );
 
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -87,16 +114,14 @@ class TaskControllerIntegrationTest {
 
         Long userId = createTestUser("taskcreate@example.com");
 
-        String requestBody = """
-                {
-                    "title": "Create Task Test",
-                    "description": "Test task creation",
-                    "status": "PENDING",
-                    "priority": "HIGH",
-                    "dueDate": "%s",
-                    "userId": %d
-                }
-                """.formatted(LocalDate.now().plusDays(5), userId);
+        String requestBody = createTaskRequest(
+                "Create Task Test",
+                "Test task creation",
+                "PENDING",
+                "HIGH",
+                LocalDate.now().plusDays(5),
+                userId
+        );
 
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -113,16 +138,14 @@ class TaskControllerIntegrationTest {
 
         Long userId = createTestUser("blanktitle@example.com");
 
-        String requestBody = """
-                {
-                    "title": "",
-                    "description": "Test task",
-                    "status": "PENDING",
-                    "priority": "HIGH",
-                    "dueDate": "%s",
-                    "userId": %d
-                }
-                """.formatted(LocalDate.now().plusDays(5), userId);
+        String requestBody = createTaskRequest(
+                "",
+                "Test task",
+                "PENDING",
+                "HIGH",
+                LocalDate.now().plusDays(5),
+                userId
+        );
 
         mockMvc.perform(post("/api/tasks")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -171,20 +194,18 @@ class TaskControllerIntegrationTest {
 
         Long taskId = createTestTask("Original Task", userId);
 
-        String updateRequest = """
-                {
-                    "title": "Updated Task",
-                    "description": "Updated description",
-                    "status": "IN_PROGRESS",
-                    "priority": "MEDIUM",
-                    "dueDate": "%s",
-                    "userId": %d
-                }
-                """.formatted(LocalDate.now().plusDays(10), userId);
+        String requestBody = createTaskRequest(
+                "Updated Task",
+                "Updated description",
+                "IN_PROGRESS",
+                "MEDIUM",
+                LocalDate.now().plusDays(10),
+                userId
+        );
 
         mockMvc.perform(put("/api/tasks/" + taskId)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(updateRequest))
+                        .content(requestBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Updated Task"))
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"));

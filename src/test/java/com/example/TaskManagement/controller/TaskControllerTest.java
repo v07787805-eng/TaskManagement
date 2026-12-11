@@ -41,13 +41,14 @@ class TaskControllerTest {
     void setUp() {
 
         // Create Task Request DTO
+        LocalDate dueDate = LocalDate.now().plusDays(3);
         requestDTO = new TaskRequestDTO();
 
         requestDTO.setTitle("Complete Spring Boot Testing");
         requestDTO.setDescription("Learn Mockito and JUnit");
         requestDTO.setStatus(TaskStatus.PENDING);
         requestDTO.setPriority(TaskPriority.MEDIUM);
-        requestDTO.setDueDate(LocalDate.now().plusDays(3));
+        requestDTO.setDueDate(dueDate);
         requestDTO.setUserId(1L);
 
         // Create Task Response DTO
@@ -58,7 +59,7 @@ class TaskControllerTest {
         responseDTO.setDescription("Learn Mockito and JUnit");
         responseDTO.setStatus(TaskStatus.PENDING);
         responseDTO.setPriority(TaskPriority.MEDIUM);
-        responseDTO.setDueDate(LocalDate.now().plusDays(3));
+        responseDTO.setDueDate(dueDate);
 
         // Updated DTO structure
         responseDTO.setAssignedUserId(1L);

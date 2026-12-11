@@ -6,7 +6,13 @@ import jakarta.validation.constraints.FutureOrPresent;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "tasks")
+@Table(
+        name = "tasks",
+        indexes = {
+                @Index(name = "idx_task_status", columnList = "status"),
+                @Index(name = "idx_task_assigned_user", columnList = "assigned_user_id")
+        }
+)
 public class Task {
 
     @Id

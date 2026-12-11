@@ -1,6 +1,5 @@
 
 package com.example.TaskManagement.controller;
-
 import com.example.TaskManagement.Controller.UserController;
 import com.example.TaskManagement.Service.UserService;
 import com.example.TaskManagement.dto.UserDTO;
@@ -70,7 +69,7 @@ class UserControllerTest {
                 response.getBody().getEmail()
         );
 
-        verify(userService, times(1))
+        verify(userService)
                 .createUser(requestDTO);
     }
 
@@ -114,7 +113,7 @@ class UserControllerTest {
                 response.getBody().get(1).getName()
         );
 
-        verify(userService, times(1))
+        verify(userService)
                 .getAllUsers();
     }
 
@@ -147,7 +146,7 @@ class UserControllerTest {
                 response.getBody().getEmail()
         );
 
-        verify(userService, times(1))
+        verify(userService)
                 .getUserById(1L);
     }
 
@@ -184,17 +183,13 @@ class UserControllerTest {
                 response.getBody().getEmail()
         );
 
-        verify(userService, times(1))
+        verify(userService)
                 .updateUser(1L, requestDTO);
     }
 
     // Test deleteUser()
     @Test
     void deleteUser_success() {
-
-        doNothing()
-                .when(userService)
-                .deleteUser(1L);
 
         ResponseEntity<String> response =
                 userController.deleteUser(1L);
@@ -209,7 +204,7 @@ class UserControllerTest {
                 response.getBody()
         );
 
-        verify(userService, times(1))
+        verify(userService)
                 .deleteUser(1L);
     }
 }
