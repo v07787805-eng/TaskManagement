@@ -1,28 +1,28 @@
-package com.example.TaskManagement.Service;
+    package com.example.TaskManagement.Service;
 
 
-import com.example.TaskManagement.dto.TaskRequestDTO;
-import com.example.TaskManagement.dto.TaskResponseDTO;
-import com.example.TaskManagement.model.TaskStatus;
-import com.example.TaskManagement.model.TaskPriority;
+    import com.example.TaskManagement.dto.TaskRequestDTO;
+    import com.example.TaskManagement.dto.TaskResponseDTO;
+    import com.example.TaskManagement.model.TaskStatus;
+    import com.example.TaskManagement.model.TaskPriority;
 
-import java.util.List;
+    import java.util.List;
 
-public interface TaskService {
+    public interface TaskService {
 
-    TaskResponseDTO createTask(TaskRequestDTO dto);
+        TaskResponseDTO createTask(TaskRequestDTO dto);
 
-    List<TaskResponseDTO> getAllTasks();
+        List<TaskResponseDTO> getAllTasks();
 
-    TaskResponseDTO getTaskById(Long id);
+        TaskResponseDTO getTaskById(Long id);
 
-    TaskResponseDTO updateTask(Long id, TaskRequestDTO dto);
+        TaskResponseDTO updateTask(Long id, TaskRequestDTO dto);
 
-    void deleteTask(Long id);
+        void deleteTask(Long id);
 
-    List<TaskResponseDTO> getTasksByStatus(TaskStatus status);
+        List<TaskResponseDTO> getTasksByStatus(TaskStatus status);
 
-    List<TaskResponseDTO> getTasksByPriority(TaskPriority priority);
+        List<TaskResponseDTO> getTasksByPriority(TaskPriority priority);
 
-    List<TaskResponseDTO> getTasksByUser(Long userId);
-}
+        List<TaskResponseDTO> getTasksByUser(Long userId);
+    }
