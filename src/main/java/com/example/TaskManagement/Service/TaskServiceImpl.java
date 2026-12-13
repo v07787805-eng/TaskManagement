@@ -6,7 +6,6 @@ import com.example.TaskManagement.Exception.ResourceNotFoundException;
 
 import com.example.TaskManagement.dto.TaskRequestDTO;
 import com.example.TaskManagement.dto.TaskResponseDTO;
-import com.example.TaskManagement.dto.UserDTO;
 
 import com.example.TaskManagement.model.Task;
 import com.example.TaskManagement.model.User;
@@ -16,6 +15,8 @@ import com.example.TaskManagement.model.TaskPriority;
 import com.example.TaskManagement.Repository.TaskRepository;
 import com.example.TaskManagement.Repository.UserRepository;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,8 +36,10 @@ public class TaskServiceImpl implements TaskService {
         this.userRepository = userRepository;
     }
 
+    // CREATE TASK
     @Override
     @Transactional
+    @CacheEvict(value = "tasks", allEntries = true)
     public TaskResponseDTO createTask(TaskRequestDTO dto) {
 
         if (taskRepository.existsByTitleAndAssignedUser_Id(
@@ -64,6 +67,7 @@ public class TaskServiceImpl implements TaskService {
         return convertToDTO(savedTask);
     }
 
+    // GET ALL TASKS
     @Override
     @Transactional(readOnly = true)
     public List<TaskResponseDTO> getAllTasks() {
@@ -74,8 +78,10 @@ public class TaskServiceImpl implements TaskService {
                 .toList();
     }
 
+    // GET TASK BY ID - REDIS CACHE
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "tasks", key = "#id")
     public TaskResponseDTO getTaskById(Long id) {
 
         Task task = taskRepository.findById(id)
@@ -88,8 +94,10 @@ public class TaskServiceImpl implements TaskService {
         return convertToDTO(task);
     }
 
+    // UPDATE TASK - CLEAR CACHE
     @Override
     @Transactional
+    @CacheEvict(value = "tasks", allEntries = true)
     public TaskResponseDTO updateTask(
             Long id,
             TaskRequestDTO dto) {
@@ -131,8 +139,10 @@ public class TaskServiceImpl implements TaskService {
         return convertToDTO(updatedTask);
     }
 
+    // DELETE TASK - CLEAR CACHE
     @Override
     @Transactional
+    @CacheEvict(value = "tasks", allEntries = true)
     public void deleteTask(Long id) {
 
         Task task = taskRepository.findById(id)
@@ -145,6 +155,7 @@ public class TaskServiceImpl implements TaskService {
         taskRepository.delete(task);
     }
 
+    // GET TASKS BY STATUS
     @Override
     @Transactional(readOnly = true)
     public List<TaskResponseDTO> getTasksByStatus(
@@ -156,6 +167,7 @@ public class TaskServiceImpl implements TaskService {
                 .toList();
     }
 
+    // GET TASKS BY PRIORITY
     @Override
     @Transactional(readOnly = true)
     public List<TaskResponseDTO> getTasksByPriority(
@@ -167,6 +179,7 @@ public class TaskServiceImpl implements TaskService {
                 .toList();
     }
 
+    // GET TASKS BY USER
     @Override
     @Transactional(readOnly = true)
     public List<TaskResponseDTO> getTasksByUser(
@@ -184,6 +197,7 @@ public class TaskServiceImpl implements TaskService {
                 .toList();
     }
 
+    // CONVERT DTO TO ENTITY
     private Task convertToEntity(TaskRequestDTO dto) {
 
         Task task = new Task();
@@ -197,7 +211,7 @@ public class TaskServiceImpl implements TaskService {
         return task;
     }
 
-
+    // CONVERT ENTITY TO DTO
     private TaskResponseDTO convertToDTO(Task task) {
 
         TaskResponseDTO dto = new TaskResponseDTO();
@@ -218,5 +232,4 @@ public class TaskServiceImpl implements TaskService {
 
         return dto;
     }
-
 }

@@ -9,15 +9,29 @@ import com.example.TaskManagement.model.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 
 import java.time.LocalDate;
 import java.util.List;
-// commented to test the jenkins
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
+@Import(TaskRepositoryIntegrationTest.TestCacheConfiguration.class)
 class TaskRepositoryIntegrationTest {
+
+    @TestConfiguration
+    static class TestCacheConfiguration {
+
+        @Bean
+        CacheManager cacheManager() {
+            return new ConcurrentMapCacheManager();
+        }
+    }
 
     @Autowired
     private TaskRepository taskRepository;
@@ -51,7 +65,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void saveTask_success() {
-
         User user = saveUser();
 
         Task task = saveTask(
@@ -68,7 +81,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void findByStatus_success() {
-
         User user = saveUser();
 
         saveTask(
@@ -87,7 +99,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void findByPriority_success() {
-
         User user = saveUser();
 
         saveTask(
@@ -106,7 +117,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void findByAssignedUserId_success() {
-
         User user = saveUser();
 
         saveTask(
@@ -125,7 +135,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void existsByTitleAndAssignedUserId_true() {
-
         User user = saveUser();
 
         saveTask(
@@ -145,7 +154,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void existsByTitleAndAssignedUserId_false() {
-
         User user = saveUser();
 
         assertFalse(
@@ -158,7 +166,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void existsByTitleAndAssignedUserIdAndIdNot_true() {
-
         User user = saveUser();
 
         Task task1 = saveTask(
@@ -186,7 +193,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void existsByTitleAndAssignedUserIdAndIdNot_false() {
-
         User user = saveUser();
 
         Task task = saveTask(
@@ -207,7 +213,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void findById_success() {
-
         User user = saveUser();
 
         Task task = saveTask(
@@ -225,7 +230,6 @@ class TaskRepositoryIntegrationTest {
 
     @Test
     void deleteTask_success() {
-
         User user = saveUser();
 
         Task task = saveTask(

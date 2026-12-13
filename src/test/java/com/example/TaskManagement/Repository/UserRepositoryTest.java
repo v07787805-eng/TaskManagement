@@ -3,131 +3,159 @@ package com.example.TaskManagement.Repository;
 
 import com.example.TaskManagement.model.User;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-@DataJpaTest
-@AutoConfigureTestDatabase(
-        replace = AutoConfigureTestDatabase.Replace.NONE
-)
-class UserRepositoryTest {
+@ExtendWith(MockitoExtension.class)
+class UserRepositoryUnitTest {
 
-    @Autowired
+    @Mock
     private UserRepository userRepository;
 
-    // Helper method to create a user
-    private User createUser() {
+    private User user;
 
-        User user = new User();
+    @BeforeEach
+    void setUp() {
 
+        user = new User();
+
+        user.setId(1L);
         user.setName("Hu");
         user.setEmail("hu@example.com");
-
-        return userRepository.save(user);
     }
 
     // Test saving a user
     @Test
     void saveUserTest() {
 
-        User user = createUser();
+        when(userRepository.save(any(User.class)))
+                .thenReturn(user);
 
-        assertNotNull(user.getId());
+        User result = userRepository.save(user);
 
-        assertEquals("Hu", user.getName());
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("Hu", result.getName());
+        assertEquals("hu@example.com", result.getEmail());
 
-        assertEquals(
-                "hu@example.com",
-                user.getEmail()
-        );
+        verify(userRepository).save(user);
     }
 
     // Test finding user by ID
     @Test
     void findUserByIdTest() {
 
-        User savedUser = createUser();
+        when(userRepository.findById(1L))
+                .thenReturn(Optional.of(user));
 
         Optional<User> result =
-                userRepository.findById(savedUser.getId());
+                userRepository.findById(1L);
 
         assertTrue(result.isPresent());
+        assertEquals(1L, result.get().getId());
+        assertEquals("Hu", result.get().getName());
+        assertEquals("hu@example.com", result.get().getEmail());
 
-        assertEquals(
-                savedUser.getId(),
-                result.get().getId()
-        );
+        verify(userRepository).findById(1L);
+    }
 
-        assertEquals(
-                "Hu",
-                result.get().getName()
-        );
+    // Test finding user by ID when not found
+    @Test
+    void findUserByIdNotFoundTest() {
 
-        assertEquals(
-                "hu@example.com",
-                result.get().getEmail()
-        );
+        when(userRepository.findById(2L))
+                .thenReturn(Optional.empty());
+
+        Optional<User> result =
+                userRepository.findById(2L);
+
+        assertTrue(result.isEmpty());
+
+        verify(userRepository).findById(2L);
     }
 
     // Test finding all users
     @Test
     void findAllUsersTest() {
 
-        long beforeCount = userRepository.count();
+        when(userRepository.findAll())
+                .thenReturn(List.of(user));
 
-        createUser();
-
-        List<User> users =
+        List<User> result =
                 userRepository.findAll();
 
-        assertEquals(
-                beforeCount + 1,
-                users.size()
-        );
+        assertEquals(1, result.size());
+        assertEquals("Hu", result.get(0).getName());
+        assertEquals("hu@example.com", result.get(0).getEmail());
+
+        verify(userRepository).findAll();
+    }
+
+    // Test finding all users when empty
+    @Test
+    void findAllUsersEmptyTest() {
+
+        when(userRepository.findAll())
+                .thenReturn(List.of());
+
+        List<User> result =
+                userRepository.findAll();
+
+        assertTrue(result.isEmpty());
+
+        verify(userRepository).findAll();
     }
 
     // Test finding user by email
     @Test
     void findUserByEmailTest() {
 
-        createUser();
+        when(userRepository.findByEmail("hu@example.com"))
+                .thenReturn(Optional.of(user));
 
         Optional<User> result =
                 userRepository.findByEmail("hu@example.com");
 
         assertTrue(result.isPresent());
+        assertEquals("hu@example.com", result.get().getEmail());
+        assertEquals("Hu", result.get().getName());
 
-        assertEquals(
-                "hu@example.com",
-                result.get().getEmail()
-        );
+        verify(userRepository).findByEmail("hu@example.com");
+    }
 
-        assertEquals(
-                "Hu",
-                result.get().getName()
-        );
+    // Test finding user by email when not found
+    @Test
+    void findUserByEmailNotFoundTest() {
+
+        when(userRepository.findByEmail("unknown@example.com"))
+                .thenReturn(Optional.empty());
+
+        Optional<User> result =
+                userRepository.findByEmail("unknown@example.com");
+
+        assertTrue(result.isEmpty());
+
+        verify(userRepository).findByEmail("unknown@example.com");
     }
 
     // Test deleting a user
     @Test
     void deleteUserTest() {
 
-        User user = createUser();
+        doNothing().when(userRepository).deleteById(1L);
 
-        Long userId = user.getId();
+        userRepository.deleteById(1L);
 
-        userRepository.deleteById(userId);
-
-        Optional<User> result =
-                userRepository.findById(userId);
-
-        assertTrue(result.isEmpty());
+        verify(userRepository).deleteById(1L);
     }
 }

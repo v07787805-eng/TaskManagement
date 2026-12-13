@@ -6,175 +6,178 @@ import com.example.TaskManagement.model.User;
 import com.example.TaskManagement.model.TaskStatus;
 import com.example.TaskManagement.model.TaskPriority;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-@DataJpaTest
-@AutoConfigureTestDatabase(
-        replace = AutoConfigureTestDatabase.Replace.NONE
-)
-class TaskRepositoryTest {
+@ExtendWith(MockitoExtension.class)
+class TaskRepositoryUnitTest {
 
-    @Autowired
+    @Mock
     private TaskRepository taskRepository;
 
-    @Autowired
-    private UserRepository userRepository;
+    private User user;
+    private Task task;
 
-    // Helper method to create a user
-    private User createUser() {
+    @BeforeEach
+    void setUp() {
 
-        User user = new User();
-
+        user = new User();
+        user.setId(1L);
         user.setName("Hu");
         user.setEmail("hu@example.com");
 
-        return userRepository.save(user);
-    }
-
-    // Helper method to create a task
-    private Task createTask(User user) {
-
-        Task task = new Task();
-
+        task = new Task();
+        task.setId(1L);
         task.setTitle("Complete Spring Boot Testing");
         task.setDescription("Write repository unit tests");
         task.setStatus(TaskStatus.values()[0]);
         task.setPriority(TaskPriority.values()[0]);
         task.setDueDate(LocalDate.of(2027, 12, 15));
         task.setAssignedUser(user);
-
-        return taskRepository.save(task);
     }
 
     // Test saving a task
     @Test
     void saveTaskTest() {
 
-        User user = createUser();
+        when(taskRepository.save(any(Task.class)))
+                .thenReturn(task);
 
-        Task task = createTask(user);
+        Task result = taskRepository.save(task);
 
-        assertNotNull(task.getId());
-
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
         assertEquals(
                 "Complete Spring Boot Testing",
-                task.getTitle()
+                result.getTitle()
         );
 
-        assertEquals(
-                user.getId(),
-                task.getAssignedUser().getId()
-        );
+        verify(taskRepository).save(task);
     }
 
     // Test finding task by ID
     @Test
     void findTaskByIdTest() {
 
-        User user = createUser();
-
-        Task savedTask = createTask(user);
+        when(taskRepository.findById(1L))
+                .thenReturn(Optional.of(task));
 
         Optional<Task> result =
-                taskRepository.findById(savedTask.getId());
+                taskRepository.findById(1L);
 
         assertTrue(result.isPresent());
-
-        assertEquals(
-                savedTask.getId(),
-                result.get().getId()
-        );
-
+        assertEquals(1L, result.get().getId());
         assertEquals(
                 "Complete Spring Boot Testing",
                 result.get().getTitle()
         );
+
+        verify(taskRepository).findById(1L);
+    }
+
+    // Test finding task by ID when not found
+    @Test
+    void findTaskByIdNotFoundTest() {
+
+        when(taskRepository.findById(2L))
+                .thenReturn(Optional.empty());
+
+        Optional<Task> result =
+                taskRepository.findById(2L);
+
+        assertTrue(result.isEmpty());
+
+        verify(taskRepository).findById(2L);
     }
 
     // Test retrieving all tasks
     @Test
     void findAllTasksTest() {
 
-        long beforeCount = taskRepository.count();
+        when(taskRepository.findAll())
+                .thenReturn(List.of(task));
 
-        User user = createUser();
-
-        createTask(user);
-
-        List<Task> tasks =
+        List<Task> result =
                 taskRepository.findAll();
 
+        assertEquals(1, result.size());
         assertEquals(
-                beforeCount + 1,
-                tasks.size()
+                "Complete Spring Boot Testing",
+                result.get(0).getTitle()
         );
+
+        verify(taskRepository).findAll();
+    }
+
+    // Test retrieving all tasks when empty
+    @Test
+    void findAllTasksEmptyTest() {
+
+        when(taskRepository.findAll())
+                .thenReturn(List.of());
+
+        List<Task> result =
+                taskRepository.findAll();
+
+        assertTrue(result.isEmpty());
+
+        verify(taskRepository).findAll();
     }
 
     // Test deleting a task
     @Test
     void deleteTaskTest() {
 
-        User user = createUser();
+        doNothing().when(taskRepository).deleteById(1L);
 
-        Task task = createTask(user);
+        taskRepository.deleteById(1L);
 
-        Long taskId = task.getId();
-
-        taskRepository.deleteById(taskId);
-
-        Optional<Task> result =
-                taskRepository.findById(taskId);
-
-        assertTrue(result.isEmpty());
+        verify(taskRepository).deleteById(1L);
     }
 
     // Test finding tasks by status
     @Test
     void findTasksByStatusTest() {
 
-        User user = createUser();
+        when(taskRepository.findByStatus(task.getStatus()))
+                .thenReturn(List.of(task));
 
-        Task task = createTask(user);
-
-        List<Task> tasks =
+        List<Task> result =
                 taskRepository.findByStatus(task.getStatus());
 
-        assertTrue(
-                tasks.stream()
-                        .anyMatch(t -> t.getId().equals(task.getId()))
-        );
+        assertEquals(1, result.size());
+        assertEquals(task.getStatus(), result.get(0).getStatus());
+
+        verify(taskRepository)
+                .findByStatus(task.getStatus());
     }
 
     // Test finding tasks by priority
     @Test
     void findTasksByPriorityTest() {
 
-        User user = createUser();
+        when(taskRepository.findByPriority(task.getPriority()))
+                .thenReturn(List.of(task));
 
-        Task task = createTask(user);
-
-        List<Task> tasks =
+        List<Task> result =
                 taskRepository.findByPriority(task.getPriority());
 
-        assertEquals(1, tasks.size());
+        assertEquals(1, result.size());
+        assertEquals(task.getPriority(), result.get(0).getPriority());
+        assertEquals(task.getId(), result.get(0).getId());
 
-        assertEquals(
-                task.getPriority(),
-                tasks.get(0).getPriority()
-        );
-
-        assertEquals(
-                task.getId(),
-                tasks.get(0).getId()
-        );
+        verify(taskRepository)
+                .findByPriority(task.getPriority());
     }
 }

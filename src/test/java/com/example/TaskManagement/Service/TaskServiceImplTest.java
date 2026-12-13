@@ -30,6 +30,7 @@ import com.example.TaskManagement.Exception.DuplicateResourceException;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.util.Optional;
+import org.mockito.ArgumentCaptor;
 @ExtendWith(MockitoExtension.class)
 class TaskServiceImplTest {
 
@@ -124,7 +125,22 @@ class TaskServiceImplTest {
                 result.getAssignedUserName()
         );
 
-        verify(taskRepository).save(any(Task.class));
+        // Capture the Task object passed to save()
+        ArgumentCaptor<Task> taskCaptor =
+                ArgumentCaptor.forClass(Task.class);
+
+        verify(taskRepository).save(taskCaptor.capture());
+
+        // Retrieve the captured Task
+        Task capturedTask = taskCaptor.getValue();
+
+        // Verify assigned user
+        assertNotNull(capturedTask.getAssignedUser());
+
+        assertEquals(
+                1L,
+                capturedTask.getAssignedUser().getId()
+        );
     }
 
     // Test creating task when user does not exist
@@ -202,6 +218,7 @@ class TaskServiceImplTest {
         );
     }
 
+
     // Test updating task successfully
     @Test
     void updateTask_success() {
@@ -209,11 +226,16 @@ class TaskServiceImplTest {
         Task existing = task();
 
         User assigned = user();
+        assigned.setId(2L);
+
+        // Existing task is assigned to user 1
+        existing.setAssignedUser(user());
 
         when(taskRepository.findById(10L))
                 .thenReturn(Optional.of(existing));
 
-        when(userRepository.findById(1L))
+        // Update assigns user 2
+        when(userRepository.findById(2L))
                 .thenReturn(Optional.of(assigned));
 
         when(taskRepository.save(existing))
@@ -223,6 +245,10 @@ class TaskServiceImplTest {
 
         dto.setTitle("Updated title");
         dto.setStatus(TaskStatus.IN_PROGRESS);
+        dto.setPriority(TaskPriority.LOW);
+
+        // Change assigned user ID
+        dto.setUserId(2L);
 
         TaskResponseDTO result =
                 taskService.updateTask(10L, dto);
@@ -238,7 +264,13 @@ class TaskServiceImplTest {
         );
 
         assertEquals(
-                1L,
+                TaskPriority.LOW,
+                result.getPriority()
+        );
+
+        // Verify user was updated
+        assertEquals(
+                2L,
                 result.getAssignedUserId()
         );
 

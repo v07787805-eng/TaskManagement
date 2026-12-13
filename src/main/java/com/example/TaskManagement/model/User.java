@@ -1,9 +1,11 @@
 
 package com.example.TaskManagement.model;
 
+import com.example.TaskManagement.model.Task;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,13 +18,15 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
-    @Column(nullable = false)
+    @NotBlank(message = "Name cannot be blank")
+    @Size(max = 100, message = "Name must not exceed 100 characters")
+    @Column(nullable = false, length = 100)
     private String name;
 
-    @Email
-    @NotBlank
-    @Column(nullable = false, unique = true)
+    @Email(message = "Please provide a valid email address")
+    @NotBlank(message = "Email cannot be blank")
+    @Size(max = 150, message = "Email must not exceed 150 characters")
+    @Column(nullable = false, unique = true, length = 150)
     private String email;
 
     @OneToMany(mappedBy = "assignedUser")
